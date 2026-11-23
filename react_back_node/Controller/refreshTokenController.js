@@ -13,9 +13,7 @@ exports.handleRefreshToken = async (req, res, next) => {
 
     const refreshToken = cookies.jwt;
 
-    const allUser = await User.find();
-
-    const actualUser = allUser.filter(person => person.refreshToken == refreshToken);
+    const actualUser = await User.findOne({ refreshToken });
 
     if (!actualUser) return res.sendStatus(403); //Forbidden
 
@@ -24,7 +22,7 @@ exports.handleRefreshToken = async (req, res, next) => {
         refreshToken,
         REFRESH_TOKKEN_CODE,
         (err, decoded) => {
-            if (err || actualUser.email !== decoded.email) {
+            if (err || actualUser._id.toString() !== decoded.userId) {
 
                 /* We need to clear the Cookie here  */
                 return res.clearCookie("jwt").sendStatus(403); //Forbidden
