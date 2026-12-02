@@ -14,7 +14,10 @@ module.exports = {
         fadeIn: "fadeIn 2s ease-in forwards",
         /* Page "A venir" : rotation des orbites du système solaire */
         orbit: "orbit 20s linear infinite",
-        "orbit-counter": "orbit-counter 20s linear infinite"
+        "orbit-counter": "orbit-counter 20s linear infinite",
+        /* Visionneuse de la galerie */
+        "fade-in-fast": "fadeIn 200ms ease-out",
+        "lightbox-in": "lightbox-in 360ms cubic-bezier(0.16, 1, 0.3, 1)"
       },
       keyframes: {
         fadeIn: {
@@ -30,6 +33,10 @@ module.exports = {
         "orbit-counter": {
           from: { transform: "rotate(0deg) rotateX(-62deg)" },
           to: { transform: "rotate(-360deg) rotateX(-62deg)" }
+        },
+        "lightbox-in": {
+          from: { opacity: 0, transform: "scale(0.97)" },
+          to: { opacity: 1, transform: "scale(1)" }
         }
       },
       backgroundImage: {

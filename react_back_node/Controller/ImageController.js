@@ -137,12 +137,40 @@ exports.editImage = async (req, res, next) => {
         return res.status(500).json({ message: "Une erreur inattendue est survenue" });
     }
 };
-exports.getImage = (req, res, next) => {
+const GALLERY_PAGE_SIZE = 20
+const GALLERY_MAX_PAGE_SIZE = 50
 
-    const image = Image.find()
-        .then(images => { return res.status(200).json(images) })
-        .catch(err => { return res.status(400).json({ err }) })
+const toPositiveInt = (value, fallback) => {
+    const number = parseInt(value, 10)
+    return Number.isNaN(number) || number < 1 ? fallback : number
+}
 
+exports.getImage = async (req, res, next) => {
+
+    // Sans paramètre "page" : toutes les images, dans l'ordre d'ajout (tableau de bord admin)
+    if (req.query.page === undefined) {
+        return Image.find()
+            .then(images => { return res.status(200).json(images) })
+            .catch(err => { return res.status(400).json({ err }) })
+    }
+
+    // Avec "page" (et "limit" optionnel) : une page de la galerie, les plus récentes d'abord
+    try {
+        const limit = Math.min(toPositiveInt(req.query.limit, GALLERY_PAGE_SIZE), GALLERY_MAX_PAGE_SIZE)
+        const total = await Image.countDocuments()
+        const totalPages = Math.max(1, Math.ceil(total / limit))
+        const page = Math.min(toPositiveInt(req.query.page, 1), totalPages)
+
+        const images = await Image.find()
+            .sort({ _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+
+        return res.status(200).json({ images, page, totalPages, total, limit })
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({ message: "Impossible de récupérer les images" })
+    }
 }
 
 
